@@ -1,0 +1,15 @@
+{% widthratio project.pk 1 1 as index %}
+<span class="badge b{{ index|last }}" aria-hidden="true">
+  <svg viewBox="0 0 32 32">
+    {% if index|last == "1" %}<path d="M5 25V15m7 10V6m8 19V12m7 13V4"/>
+    {% elif index|last == "2" %}<path d="M6 22V10l10-6 10 6v12l-10 6zM6 10l10 6 10-6M16 16v12"/>
+    {% elif index|last == "3" %}<path d="m11 10-7 6 7 6m10-12 7 6-7 6M18 5l-4 22"/>
+    {% elif index|last == "4" %}<path d="M3 16h5l4-10 7 20 4-10h6"/>
+    {% elif index|last == "5" %}<circle cx="16" cy="16" r="12"/><path d="m11 21 3-7 7-3-3 7z"/>
+    {% elif index|last == "6" %}<path d="M5 25 16 4l11 21-11-5z"/>
+    {% elif index|last == "7" %}<path d="M4 13v6m6-11v16m6-20v24m6-18v12m6-9v6"/>
+    {% elif index|last == "8" %}<path d="m3 11 13-7 13 7-13 7zM4 17l12 6 12-6M4 22l12 6 12-6"/>
+    {% elif index|last == "9" %}<path d="M6 16a10 10 0 1 1 5 9l-7 2 2-7zM12 16h.1m5 0h.1m5 0h.1"/>
+    {% else %}<circle cx="12" cy="12" r="8"/><circle cx="20" cy="20" r="8"/>{% endif %}
+  </svg>
+</span>

@@ -1,0 +1,4 @@
+{% extends "form.html" %}
+{% block title %}Редактировать профиль{% endblock %}
+{% block submit %}Сохранить{% endblock %}
+{% block note %}<p><a class="link" href="{% url 'users:email' %}">Сменить только почту</a></p>{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "form.html" %}
+{% block title %}Вход{% endblock %}
+{% block submit %}Войти{% endblock %}
+{% block note %}<p>Нет аккаунта? <a class="link" href="{% url 'users:register' %}">Зарегистрироваться</a></p>{% endblock %}

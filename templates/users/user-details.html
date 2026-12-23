@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ user }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'users:list' %}">← Все пользователи</a>
+<section class="panel">
+  <div class="row profile">
+    <img class="avatar" src="{{ user.avatar.url }}" alt=""><h1>{{ user.name }} {{ user.surname }}</h1>
+    {% include "includes/share.html" %}
+    {% if is_owner %}<a class="btn pale" href="{% url 'users:edit' %}">Редактировать профиль</a>{% endif %}
+  </div>
+  {% if user.about %}<p class="prose">{{ user.about|linebreaksbr }}</p>{% endif %}
+  <div id="contacts" class="byline">
+    <a href="mailto:{{ user.email }}">{{ user.email }}</a>
+    {% if user.phone %}<a href="tel:{{ user.phone }}">{{ user.phone }}</a>{% endif %}
+    {% if user.github_url %}<a href="{{ user.github_url }}" rel="noopener noreferrer" target="_blank">GitHub ↗</a>{% endif %}
+  </div>
+  {% if user_skills %}{% include "includes/skills.html" with item=user %}{% endif %}
+</section>
+<div class="heading"><h2>Проекты <span class="count">{{ page_obj.paginator.count }}</span></h2>
+{% if is_owner %}<a class="btn" href="{% url 'projects:create' %}">+ Добавить проект</a>{% endif %}</div>
+{% include "projects/grid.html" %}
+{% endblock %}

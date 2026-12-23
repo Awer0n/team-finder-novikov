@@ -1,0 +1,23 @@
+<section class="grid" {% if section == "favorites" %}data-favorites{% endif %}>
+  {% for project in projects %}
+  <article class="card">
+    <div class="row">
+      {% include "includes/badge.html" %}
+      <h2><a href="{% url 'projects:details' project.pk %}">{{ project.name }}</a></h2>
+      {% include "includes/heart.html" %}
+    </div>
+    <p class="summary">{{ project.description|default:"Автор пока не добавил описание."|truncatechars:145 }}</p>
+    <div class="tags">
+      {% if project.status == "closed" %}<span class="tag closed">Закрыт</span>{% endif %}
+      {% if project_skills %}
+        {% for skill in project.skills.all|slice:":3" %}<a class="tag" href="{% url 'projects:list' %}?skill={{ skill.name|urlencode }}">{{ skill }}</a>{% endfor %}
+        {% if project.skills.all|length > 3 %}<span class="tag">+{{ project.skills.all|length|add:"-3" }}</span>{% endif %}
+      {% endif %}
+    </div>
+    <div class="meta">{% include "includes/author.html" with person=project.owner %}<time datetime="{{ project.created_at|date:'c' }}">{{ project.created_at|date:"j M Y" }}</time></div>
+  </article>
+  {% empty %}
+    <div class="empty">{% if q or active_skill %}Проекты не найдены. <a class="link" href="{{ request.path }}">Сбросить фильтры</a>{% elif section == "favorites" %}В избранном пока пусто. Нажмите на сердце рядом с названием проекта.{% else %}Здесь пока нет проектов.{% endif %}</div>
+  {% endfor %}
+</section>
+{% include "includes/pages.html" %}

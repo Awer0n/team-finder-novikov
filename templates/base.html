@@ -1,0 +1,49 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Проекты{% endblock %} · TeamFinder</title>
+  <link rel="icon" href="{% static 'mark.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script defer src="{% static 'js/app.js' %}"></script>
+  <script defer src="{% static 'js/skills.js' %}"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="{% url 'projects:list' %}"><img src="{% static 'mark.svg' %}" width="35" height="35" alt="">TeamFinder</a>
+    <nav>
+      <a {% if section == 'projects' %}aria-current="page"{% endif %} href="{% url 'projects:list' %}">Проекты</a>
+      <a {% if section == 'people' %}aria-current="page"{% endif %} href="{% url 'users:list' %}">Пользователи</a>
+      {% if favorites_enabled and request.user.is_authenticated %}<a {% if section == 'favorites' %}aria-current="page"{% endif %} href="{% url 'projects:favorites' %}">Избранное</a>{% endif %}
+    </nav>
+    <div class="account">
+    {% if request.user.is_authenticated %}
+      <details class="menu">
+        <summary><img class="avatar" alt="" src="{{ request.user.avatar.url }}"><b>{{ request.user.name }}</b><span>⌄</span></summary>
+        <div class="popover">
+          <a href="{% url 'users:details' request.user.pk %}">Мой профиль</a>
+          <a href="{% url 'users:edit' %}">Редактировать профиль</a>
+          <a href="{% url 'users:email' %}">Сменить почту</a>
+          <a href="{% url 'users:password' %}">Сменить пароль</a>
+          {% if request.user.is_staff %}<a href="{% url 'admin:index' %}">Администрирование</a>{% endif %}
+          <form method="post" action="{% url 'users:logout' %}">{% csrf_token %}<button>Выйти</button></form>
+        </div>
+      </details>
+    {% else %}
+      <a href="{% url 'users:login' %}">Войти</a>
+      <a class="btn" href="{% url 'users:register' %}">Регистрация</a>
+    {% endif %}
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  {% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<div id="feedback" role="status" hidden></div>
+<form id="token" hidden>{% csrf_token %}</form>
+</body>
+</html>

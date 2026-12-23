@@ -1,0 +1,3 @@
+{% extends "form.html" %}
+{% block title %}{% if is_edit %}Редактировать проект{% else %}Новый проект{% endif %}{% endblock %}
+{% block submit %}{% if is_edit %}Сохранить изменения{% else %}Опубликовать{% endif %}{% endblock %}

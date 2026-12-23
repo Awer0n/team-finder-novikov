@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'projects:list' %}">← Все проекты</a>
+<div class="columns">
+  <article class="panel">
+    <div class="row">{% include "includes/badge.html" %}<h1>{{ project.name }}</h1>{% include "includes/share.html" %}{% include "includes/heart.html" %}</div>
+    <div class="byline">
+      {% include "includes/author.html" with person=project.owner %}
+      <time>{{ project.created_at|date:"j E Y" }}</time>
+      {% if project.status == 'open' %}<span class="open">Открыт</span>{% else %}<span class="tag closed">Закрыт</span>{% endif %}
+    </div>
+    <p class="prose">{{ project.description|default:"Описание пока не добавлено."|linebreaksbr }}</p>
+    {% if project.github_url %}<a class="link" href="{{ project.github_url }}" rel="noopener noreferrer" target="_blank">Репозиторий на GitHub ↗</a>{% endif %}
+    {% if project_skills %}{% include "includes/skills.html" with item=project %}{% endif %}
+  </article>
+  <aside class="panel">
+    {% if is_owner %}
+      <a class="btn full" href="{% url 'projects:edit' project.pk %}">Редактировать проект</a>
+      {% if project.status == "open" %}<button class="btn pale full" data-confirm="Завершить проект и закрыть набор?" data-action="{% url 'projects:complete' project.pk %}">Завершить проект</button>{% endif %}
+      <h3>Участники проекта</h3>
+      {% for person in project.participants.all %}{% include "includes/author.html" %}{% endfor %}
+    {% elif joined %}
+      <p>Вы в команде</p><button class="btn pale full" data-action="{% url 'projects:participate' project.pk %}">Отказаться от участия</button>
+    {% elif project.status == 'closed' %}<b>Набор завершён</b>
+    {% elif request.user.is_authenticated %}<button class="btn full" data-action="{% url 'projects:participate' project.pk %}">Присоединиться к проекту</button>
+    {% else %}<p>Войдите, чтобы присоединиться к команде.</p><a class="btn full" href="{% url 'users:login' %}">Войти</a>{% endif %}
+  </aside>
+</div>
+{% endblock %}

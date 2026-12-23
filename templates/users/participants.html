@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+{% include "includes/catalog.html" %}
+<section class="grid">
+  {% for person in participants %}
+    <article class="card person">
+      {% include "includes/author.html" %}
+      {% if user_skills %}<div class="tags">{% for skill in person.skills.all|slice:":4" %}<span class="tag">{{ skill }}</span>{% endfor %}</div>{% endif %}
+      <a class="btn pale" href="{% url 'users:details' person.pk %}#contacts">Посмотреть контакты</a>
+    </article>
+  {% empty %}<div class="empty">Пользователи не найдены. <a class="link" href="{% url 'users:list' %}">Сбросить фильтры</a></div>{% endfor %}
+</section>
+{% include "includes/pages.html" %}
+{% endblock %}

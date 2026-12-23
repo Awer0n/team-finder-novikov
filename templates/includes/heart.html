@@ -1,0 +1,5 @@
+{% if favorites_enabled and request.user.is_authenticated %}
+<button class="icon heart" data-favorite="{% url 'projects:favorite' project.pk %}" aria-pressed="{{ project.favorited|yesno:'true,false' }}" aria-label="{% if project.favorited %}Убрать из избранного{% else %}Добавить в избранное{% endif %}">
+  <svg viewBox="0 0 24 24"><path d="M12 21 3.6 12.6C-2 6.7 5.8-.9 11.4 4.7l.6.7.6-.7C18.2-.9 26 6.7 20.4 12.6Z"/></svg>
+</button>
+{% endif %}

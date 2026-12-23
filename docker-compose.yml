@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16
+    environment: &database
+      POSTGRES_DB: ${POSTGRES_DB:-teamfinder}
+      POSTGRES_USER: ${POSTGRES_USER:-teamfinder}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-teamfinder-local}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: .
+    environment:
+      <<: *database
+      DEBUG: "${DEBUG:-1}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-local-development-only}"
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS:-localhost,127.0.0.1}"
+      TEAMFINDER_VARIANT: "${TEAMFINDER_VARIANT:-all}"
+      TRUST_HTTPS_PROXY: "${TRUST_HTTPS_PROXY:-0}"
+      DB_HOST: db
+      DB_PORT: "5432"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - avatars:/app/media
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=4)"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  pgdata:
+  avatars:

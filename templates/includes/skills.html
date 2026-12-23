@@ -1,0 +1,13 @@
+<section class="skillbox" data-base="{{ request.path }}" data-source="{% if project %}{% url 'projects:suggest' %}{% else %}{% url 'users:suggest' %}{% endif %}">
+  <h3>{% if project %}Необходимые навыки{% else %}Навыки{% endif %}</h3>
+  <div class="tags">
+    {% for skill in item.skills.all %}<span class="tag">{{ skill.name }}{% if is_owner %}<button aria-label="Удалить {{ skill.name }}" data-remove="{{ skill.pk }}">×</button>{% endif %}</span>{% endfor %}
+  </div>
+  {% if is_owner %}
+    <button data-add class="link">+ Добавить навык</button>
+    <div class="lookup" hidden>
+      <input aria-label="Название навыка" placeholder="Начните вводить название" maxlength="124" autocomplete="off">
+      <div class="suggestions"></div>
+    </div>
+  {% endif %}
+</section>

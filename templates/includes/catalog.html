@@ -1,0 +1,35 @@
+<div class="heading">
+  <h1>{% if section == "people" %}Пользователи{% elif section == "favorites" %}Избранное{% else %}Проекты{% endif %} <span class="count">{{ page_obj.paginator.count }}</span></h1>
+  <div class="actions">
+    <form class="search" role="search">
+      {% if active_skill %}<input type="hidden" name="skill" value="{{ active_skill }}">{% endif %}
+      {% if active_filter %}<input type="hidden" name="filter" value="{{ active_filter }}">{% endif %}
+      <button aria-label="Найти"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+      <input type="search" aria-label="Поиск" placeholder="{% if section == 'people' %}Поиск по имени{% else %}Поиск проектов{% endif %}" name="q" value="{{ q }}">
+      {% if q %}<a aria-label="Очистить" href="{% querystring q=None page=None %}">×</a>{% endif %}
+    </form>
+    {% if request.user.is_authenticated and section == 'projects' %}<a class="btn" href="{% url 'projects:create' %}"><span class="plus">+</span>Создать проект</a>{% endif %}
+  </div>
+</div>
+{% if section == 'people' and favorites_enabled and request.user.is_authenticated %}
+  <form class="relations">
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    {% if active_skill %}<input type="hidden" name="skill" value="{{ active_skill }}">{% endif %}
+    <select aria-label="Связь с проектами" name="filter">
+      <option value="">Все пользователи</option>
+      {% for key,value in filters.items %}<option value="{{ key }}" {% if active_filter == key %}selected{% endif %}>{{ value.0 }}</option>{% endfor %}
+    </select>
+    <button class="btn pale">Применить</button>
+  </form>
+{% endif %}
+{% if section == 'people' and user_skills or section != 'people' and project_skills %}
+  {% if all_skills or active_skill %}
+  <section class="filters" aria-label="Фильтр по навыкам">
+    <a class="chip {% if not active_skill %}selected{% endif %}" href="{% querystring skill=None page=None %}">Все</a>
+    {% for skill in all_skills %}
+      <a class="chip {% if active_skill == skill.name %}selected{% endif %}" href="{% querystring skill=skill.name page=None %}">{{ skill.name }}</a>
+    {% endfor %}
+    {% if active_skill %}<a class="link" href="{{ request.path }}">Сбросить</a>{% endif %}
+  </section>
+  {% endif %}
+{% endif %}
